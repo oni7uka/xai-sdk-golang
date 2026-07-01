@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package xai_api;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+enum Modality {
+  INVALID_MODALITY = 0;
+  TEXT = 1;
+  IMAGE = 2;
+  EMBEDDING = 3;
+}
+
+message GetModelRequest {
+  string name = 1;
+}
+
+message LanguageModel {
+  string name = 1;
+  repeated string aliases = 11;
+  string version = 2;
+  repeated Modality input_modalities = 3;
+  repeated Modality output_modalities = 4;
+  int64 prompt_text_token_price = 5;
+  int64 prompt_image_token_price = 6;
+  int64 cached_prompt_token_price = 12;
+  int64 completion_text_token_price = 7;
+  int64 search_price = 13;
+  google.protobuf.Timestamp created = 8;
+  int32 max_prompt_length = 9;
+  string system_fingerprint = 10;
+}
+
+message ListLanguageModelsResponse {
+  repeated LanguageModel models = 1;
+}
+
+message EmbeddingModel {
+  string name = 1;
+  repeated string aliases = 11;
+  string version = 2;
+  repeated Modality input_modalities = 3;
+  repeated Modality output_modalities = 4;
+  int64 prompt_text_token_price = 5;
+  int64 prompt_image_token_price = 6;
+  google.protobuf.Timestamp created = 7;
+  string system_fingerprint = 8;
+}
+
+message ListEmbeddingModelsResponse {
+  repeated EmbeddingModel models = 1;
+}
+
+message ImageGenerationModel {
+  string name = 1;
+  repeated string aliases = 11;
+  string version = 2;
+  repeated Modality input_modalities = 3;
+  repeated Modality output_modalities = 6;
+  int64 image_price = 12;
+  google.protobuf.Timestamp created = 8;
+  int32 max_prompt_length = 9;
+  string system_fingerprint = 10;
+}
+
+message ListImageGenerationModelsResponse {
+  repeated ImageGenerationModel models = 1;
+}
+
+service Models {
+  rpc ListLanguageModels(google.protobuf.Empty) returns (ListLanguageModelsResponse);
+  rpc ListEmbeddingModels(google.protobuf.Empty) returns (ListEmbeddingModelsResponse);
+  rpc ListImageGenerationModels(google.protobuf.Empty) returns (ListImageGenerationModelsResponse);
+  rpc GetLanguageModel(GetModelRequest) returns (LanguageModel);
+  rpc GetEmbeddingModel(GetModelRequest) returns (EmbeddingModel);
+  rpc GetImageGenerationModel(GetModelRequest) returns (ImageGenerationModel);
+}

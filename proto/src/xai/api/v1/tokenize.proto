@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package xai_api;
+
+message TokenizeTextRequest {
+  string text = 1;
+  string model = 2;
+  string user = 3;
+}
+
+message Token {
+  uint32 token_id = 1;
+  string string_token = 2;
+  bytes token_bytes = 4;
+}
+
+message TokenizeTextResponse {
+  repeated Token tokens = 1;
+  string model = 2;
+}
+
+service Tokenize {
+  rpc TokenizeText(TokenizeTextRequest) returns (TokenizeTextResponse);
+}

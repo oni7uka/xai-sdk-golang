@@ -1,0 +1,459 @@
+syntax = "proto3";
+
+package xai_api;
+
+import "google/protobuf/timestamp.proto";
+import "xai/api/v1/deferred.proto";
+import "xai/api/v1/documents.proto";
+import "xai/api/v1/image.proto";
+import "xai/api/v1/sample.proto";
+import "xai/api/v1/usage.proto";
+
+enum IncludeOption {
+  INCLUDE_OPTION_INVALID = 0;
+  INCLUDE_OPTION_WEB_SEARCH_CALL_OUTPUT = 1;
+  INCLUDE_OPTION_X_SEARCH_CALL_OUTPUT = 2;
+  INCLUDE_OPTION_CODE_EXECUTION_CALL_OUTPUT = 3;
+  INCLUDE_OPTION_COLLECTIONS_SEARCH_CALL_OUTPUT = 4;
+  INCLUDE_OPTION_ATTACHMENT_SEARCH_CALL_OUTPUT = 5;
+  INCLUDE_OPTION_MCP_CALL_OUTPUT = 6;
+  INCLUDE_OPTION_INLINE_CITATIONS = 7;
+  INCLUDE_OPTION_VERBOSE_STREAMING = 8;
+  INCLUDE_OPTION_CODE_EXECUTION_FILES_OUTPUT = 9;
+}
+
+enum MessageRole {
+  INVALID_ROLE = 0;
+  ROLE_USER = 1;
+  ROLE_ASSISTANT = 2;
+  ROLE_SYSTEM = 3;
+  ROLE_FUNCTION = 4;
+  ROLE_TOOL = 5;
+  ROLE_DEVELOPER = 6;
+}
+
+enum ReasoningEffort {
+  INVALID_EFFORT = 0;
+  EFFORT_LOW = 1;
+  EFFORT_MEDIUM = 2;
+  EFFORT_HIGH = 3;
+  EFFORT_NONE = 4;
+}
+
+enum AgentCount {
+  AGENT_COUNT_UNSPECIFIED = 0;
+  AGENT_COUNT_4 = 1;
+  AGENT_COUNT_16 = 2;
+}
+
+enum ToolMode {
+  TOOL_MODE_INVALID = 0;
+  TOOL_MODE_AUTO = 1;
+  TOOL_MODE_NONE = 2;
+  TOOL_MODE_REQUIRED = 3;
+}
+
+enum FormatType {
+  FORMAT_TYPE_INVALID = 0;
+  FORMAT_TYPE_TEXT = 1;
+  FORMAT_TYPE_JSON_OBJECT = 2;
+  FORMAT_TYPE_JSON_SCHEMA = 3;
+}
+
+enum ToolCallType {
+  TOOL_CALL_TYPE_INVALID = 0;
+  TOOL_CALL_TYPE_CLIENT_SIDE_TOOL = 1;
+  TOOL_CALL_TYPE_WEB_SEARCH_TOOL = 2;
+  TOOL_CALL_TYPE_X_SEARCH_TOOL = 3;
+  TOOL_CALL_TYPE_CODE_EXECUTION_TOOL = 4;
+  TOOL_CALL_TYPE_COLLECTIONS_SEARCH_TOOL = 5;
+  TOOL_CALL_TYPE_MCP_TOOL = 6;
+  TOOL_CALL_TYPE_ATTACHMENT_SEARCH_TOOL = 7;
+}
+
+enum ToolCallStatus {
+  TOOL_CALL_STATUS_IN_PROGRESS = 0;
+  TOOL_CALL_STATUS_COMPLETED = 1;
+  TOOL_CALL_STATUS_INCOMPLETE = 2;
+  TOOL_CALL_STATUS_FAILED = 3;
+}
+
+enum SearchMode {
+  INVALID_SEARCH_MODE = 0;
+  OFF_SEARCH_MODE = 1;
+  ON_SEARCH_MODE = 2;
+  AUTO_SEARCH_MODE = 3;
+}
+
+message GetCompletionsRequest {
+  repeated Message messages = 1;
+  string model = 2;
+  string user = 16;
+  optional int32 n = 8;
+  optional int32 max_tokens = 7;
+  optional int32 seed = 11;
+  repeated string stop = 12;
+  optional float temperature = 14;
+  optional float top_p = 15;
+  bool logprobs = 5;
+  optional int32 top_logprobs = 6;
+  repeated Tool tools = 17;
+  ToolChoice tool_choice = 18;
+  ResponseFormat response_format = 10;
+  optional float frequency_penalty = 3;
+  optional float presence_penalty = 9;
+  optional ReasoningEffort reasoning_effort = 19;
+  optional SearchParameters search_parameters = 20;
+  optional bool parallel_tool_calls = 21;
+  optional string previous_response_id = 22;
+  bool store_messages = 23;
+  bool use_encrypted_content = 24;
+  optional int32 max_turns = 25;
+  repeated IncludeOption include = 26;
+  optional AgentCount agent_count = 29;
+  ServiceTier service_tier = 31;
+}
+
+message GetChatCompletionResponse {
+  string id = 1;
+  repeated CompletionOutput outputs = 2;
+  google.protobuf.Timestamp created = 5;
+  string model = 6;
+  string system_fingerprint = 7;
+  SamplingUsage usage = 9;
+  repeated string citations = 10;
+  RequestSettings settings = 11;
+  DebugOutput debug_output = 12;
+  repeated OutputFile output_files = 13;
+  ServiceTier service_tier = 15;
+}
+
+message GetChatCompletionChunk {
+  string id = 1;
+  repeated CompletionOutputChunk outputs = 2;
+  google.protobuf.Timestamp created = 3;
+  string model = 4;
+  string system_fingerprint = 5;
+  SamplingUsage usage = 6;
+  repeated string citations = 7;
+  DebugOutput debug_output = 10;
+  repeated OutputFile output_files = 11;
+  ServiceTier service_tier = 12;
+}
+
+message OutputFile {
+  string file_id = 1;
+  string name = 2;
+}
+
+message GetDeferredCompletionResponse {
+  DeferredStatus status = 2;
+  optional GetChatCompletionResponse response = 1;
+}
+
+message CompletionOutput {
+  FinishReason finish_reason = 1;
+  int32 index = 2;
+  CompletionMessage message = 3;
+  LogProbs logprobs = 4;
+}
+
+message CompletionMessage {
+  string content = 1;
+  string reasoning_content = 4;
+  MessageRole role = 2;
+  repeated ToolCall tool_calls = 3;
+  string encrypted_content = 5;
+  repeated InlineCitation citations = 6;
+}
+
+message CompletionOutputChunk {
+  Delta delta = 1;
+  LogProbs logprobs = 2;
+  FinishReason finish_reason = 3;
+  int32 index = 4;
+}
+
+message Delta {
+  string content = 1;
+  string reasoning_content = 4;
+  MessageRole role = 2;
+  repeated ToolCall tool_calls = 3;
+  string encrypted_content = 5;
+  repeated InlineCitation citations = 6;
+}
+
+message InlineCitation {
+  string id = 1;
+  int32 start_index = 2;
+  int32 end_index = 6;
+  oneof citation {
+    WebCitation web_citation = 3;
+    XCitation x_citation = 4;
+    CollectionsCitation collections_citation = 5;
+  }
+}
+
+message WebCitation {
+  string url = 1;
+}
+
+message XCitation {
+  string url = 1;
+}
+
+message CollectionsCitation {
+  string file_id = 1;
+  string chunk_id = 2;
+  string chunk_content = 3;
+  float score = 4;
+  repeated string collection_ids = 5;
+}
+
+message LogProbs {
+  repeated LogProb content = 1;
+}
+
+message LogProb {
+  string token = 1;
+  float logprob = 2;
+  bytes bytes = 3;
+  repeated TopLogProb top_logprobs = 4;
+}
+
+message TopLogProb {
+  string token = 1;
+  float logprob = 2;
+  bytes bytes = 3;
+}
+
+message Content {
+  oneof content {
+    string text = 1;
+    ImageUrlContent image_url = 2;
+    FileContent file = 3;
+  }
+}
+
+message FileContent {
+  string file_id = 1;
+  bytes data = 2;
+  string filename = 3;
+  string mime_type = 4;
+  string url = 5;
+}
+
+message Message {
+  repeated Content content = 1;
+  optional string reasoning_content = 5;
+  MessageRole role = 2;
+  string name = 3;
+  repeated ToolCall tool_calls = 4;
+  string encrypted_content = 6;
+  optional string tool_call_id = 7;
+}
+
+message ToolChoice {
+  oneof tool_choice {
+    ToolMode mode = 1;
+    string function_name = 2;
+  }
+}
+
+message Tool {
+  oneof tool {
+    Function function = 1;
+    WebSearch web_search = 3;
+    XSearch x_search = 4;
+    CodeExecution code_execution = 5;
+    CollectionsSearch collections_search = 6;
+    MCP mcp = 7;
+    AttachmentSearch attachment_search = 8;
+  }
+}
+
+message MCP {
+  string server_label = 1;
+  string server_description = 2;
+  string server_url = 3;
+  repeated string allowed_tool_names = 4;
+  optional string authorization = 5;
+  map<string, string> extra_headers = 6;
+}
+
+message WebSearch {
+  repeated string excluded_domains = 1;
+  repeated string allowed_domains = 2;
+  optional bool enable_image_understanding = 3;
+  optional WebSearchUserLocation user_location = 4;
+  optional bool enable_image_search = 5;
+}
+
+message WebSearchUserLocation {
+  optional string country = 1;
+  optional string city = 2;
+  optional string region = 3;
+  optional string timezone = 4;
+}
+
+message XSearch {
+  optional google.protobuf.Timestamp from_date = 1;
+  optional google.protobuf.Timestamp to_date = 2;
+  repeated string allowed_x_handles = 3;
+  repeated string excluded_x_handles = 4;
+  optional bool enable_image_understanding = 5;
+  optional bool enable_video_understanding = 6;
+}
+
+message CodeExecution {
+}
+
+message CollectionsSearch {
+  repeated string collection_ids = 1;
+  optional int32 limit = 2;
+  optional string instructions = 3;
+  oneof retrieval_mode {
+    HybridRetrieval hybrid_retrieval = 4;
+    SemanticRetrieval semantic_retrieval = 5;
+    KeywordRetrieval keyword_retrieval = 6;
+  }
+}
+
+message AttachmentSearch {
+  optional int32 limit = 2;
+}
+
+message Function {
+  string name = 1;
+  string description = 2;
+  bool strict = 3;
+  string parameters = 4;
+}
+
+message ToolCall {
+  string id = 1;
+  ToolCallType type = 2;
+  ToolCallStatus status = 3;
+  optional string error_message = 4;
+  oneof tool {
+    FunctionCall function = 10;
+  }
+}
+
+message FunctionCall {
+  string name = 1;
+  string arguments = 2;
+}
+
+message ResponseFormat {
+  FormatType format_type = 1;
+  optional string schema = 2;
+}
+
+message SearchParameters {
+  SearchMode mode = 1;
+  repeated Source sources = 9;
+  google.protobuf.Timestamp from_date = 4;
+  google.protobuf.Timestamp to_date = 5;
+  bool return_citations = 7;
+  optional int32 max_search_results = 8;
+}
+
+message Source {
+  oneof source {
+    WebSource web = 1;
+    NewsSource news = 2;
+    XSource x = 3;
+    RssSource rss = 4;
+  }
+}
+
+message WebSource {
+  repeated string excluded_websites = 2;
+  repeated string allowed_websites = 5;
+  optional string country = 3;
+  bool safe_search = 4;
+}
+
+message NewsSource {
+  repeated string excluded_websites = 2;
+  optional string country = 3;
+  bool safe_search = 4;
+}
+
+message XSource {
+  repeated string included_x_handles = 7;
+  repeated string excluded_x_handles = 8;
+  optional int32 post_favorite_count = 9;
+  optional int32 post_view_count = 10;
+}
+
+message RssSource {
+  repeated string links = 1;
+}
+
+message RequestSettings {
+  optional int32 max_tokens = 1;
+  bool parallel_tool_calls = 2;
+  optional string previous_response_id = 3;
+  optional ReasoningEffort reasoning_effort = 4;
+  optional float temperature = 5;
+  ResponseFormat response_format = 6;
+  ToolChoice tool_choice = 7;
+  repeated Tool tools = 8;
+  optional float top_p = 9;
+  string user = 10;
+  optional SearchParameters search_parameters = 11;
+  bool store_messages = 12;
+  bool use_encrypted_content = 13;
+  repeated IncludeOption include = 14;
+}
+
+message GetStoredCompletionRequest {
+  string response_id = 1;
+}
+
+message DeleteStoredCompletionRequest {
+  string response_id = 1;
+}
+
+message DeleteStoredCompletionResponse {
+  string response_id = 1;
+}
+
+message DebugOutput {
+  int32 attempts = 1;
+  string request = 2;
+  string prompt = 3;
+  string engine_request = 9;
+  repeated string responses = 4;
+  repeated string chunks = 12;
+  uint32 cache_read_count = 5;
+  uint64 cache_read_input_bytes = 6;
+  uint32 cache_write_count = 7;
+  uint64 cache_write_input_bytes = 8;
+  string lb_address = 10;
+  string sampler_tag = 11;
+}
+
+message CompactContextRequest {
+  string model = 1;
+  repeated Message input = 2;
+}
+
+message CompactContextResponse {
+  string id = 1;
+  string encrypted_content = 2;
+  uint32 dropped_message_count = 3;
+  SamplingUsage usage = 4;
+}
+
+service Chat {
+  rpc GetCompletion(GetCompletionsRequest) returns (GetChatCompletionResponse);
+  rpc GetCompletionChunk(GetCompletionsRequest) returns (stream GetChatCompletionChunk);
+  rpc StartDeferredCompletion(GetCompletionsRequest) returns (StartDeferredResponse);
+  rpc GetDeferredCompletion(GetDeferredRequest) returns (GetDeferredCompletionResponse);
+  rpc GetStoredCompletion(GetStoredCompletionRequest) returns (GetChatCompletionResponse);
+  rpc DeleteStoredCompletion(DeleteStoredCompletionRequest) returns (DeleteStoredCompletionResponse);
+  rpc CompactContext(CompactContextRequest) returns (CompactContextResponse);
+}

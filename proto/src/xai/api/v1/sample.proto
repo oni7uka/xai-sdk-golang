@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package xai_api;
+
+import "google/protobuf/timestamp.proto";
+import "xai/api/v1/usage.proto";
+
+enum FinishReason {
+  REASON_INVALID = 0;
+  REASON_MAX_LEN = 1;
+  REASON_MAX_CONTEXT = 2;
+  REASON_STOP = 3;
+  REASON_TOOL_CALLS = 4;
+  REASON_TIME_LIMIT = 5;
+}
+
+message SampleTextRequest {
+  repeated string prompt = 1;
+  string model = 3;
+  optional int32 n = 8;
+  optional int32 max_tokens = 7;
+  optional int32 seed = 11;
+  repeated string stop = 12;
+  optional float temperature = 14;
+  optional float top_p = 15;
+  optional float frequency_penalty = 13;
+  bool logprobs = 5;
+  optional float presence_penalty = 9;
+  optional int32 top_logprobs = 6;
+  string user = 17;
+}
+
+message SampleTextResponse {
+  string id = 1;
+  repeated SampleChoice choices = 2;
+  google.protobuf.Timestamp created = 5;
+  string model = 6;
+  string system_fingerprint = 7;
+  SamplingUsage usage = 9;
+}
+
+message SampleChoice {
+  FinishReason finish_reason = 1;
+  int32 index = 2;
+  string text = 3;
+}
+
+service Sample {
+  rpc SampleText(SampleTextRequest) returns (SampleTextResponse);
+  rpc SampleTextStreaming(SampleTextRequest) returns (stream SampleTextResponse);
+}

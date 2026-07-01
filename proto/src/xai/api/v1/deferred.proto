@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package xai_api;
+
+enum DeferredStatus {
+  INVALID_DEFERRED_STATUS = 0;
+  DONE = 1;
+  EXPIRED = 2;
+  PENDING = 3;
+  FAILED = 4;
+}
+
+message StartDeferredResponse {
+  string request_id = 1;
+}
+
+message GetDeferredRequest {
+  string request_id = 1;
+}

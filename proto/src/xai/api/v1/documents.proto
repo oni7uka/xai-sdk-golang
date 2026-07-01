@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package xai_api;
+
+enum RankingMetric {
+  RANKING_METRIC_UNKNOWN = 0;
+  RANKING_METRIC_L2_DISTANCE = 1;
+  RANKING_METRIC_COSINE_SIMILARITY = 2;
+}
+
+message HybridRetrieval {
+  optional int32 search_multiplier = 1;
+  oneof reranker {
+    RerankerModel reranker_model = 2;
+    ReciprocalRankFusion reciprocal_rank_fusion = 3;
+  }
+}
+
+message KeywordRetrieval {
+  optional RerankerModel reranker = 1;
+}
+
+message SemanticRetrieval {
+  optional RerankerModel reranker = 1;
+}
+
+message ReciprocalRankFusion {
+  optional int32 k = 1;
+  float embedding_weight = 3;
+  float text_weight = 4;
+}
+
+message RerankerModel {
+  optional string model = 1;
+  optional string instructions = 2;
+}
+
+message SearchRequest {
+  string query = 1;
+  DocumentsSource source = 2;
+  optional int32 limit = 3;
+  optional string instructions = 5;
+  optional RankingMetric ranking_metric = 4;
+  oneof retrieval_mode {
+    HybridRetrieval hybrid_retrieval = 11;
+    SemanticRetrieval semantic_retrieval = 12;
+    KeywordRetrieval keyword_retrieval = 13;
+  }
+}
+
+message SearchResponse {
+  repeated SearchMatch matches = 1;
+}
+
+message SearchMatch {
+  string file_id = 1;
+  string chunk_id = 2;
+  string chunk_content = 3;
+  float score = 4;
+  repeated string collection_ids = 5;
+}
+
+message DocumentsSource {
+  repeated string collection_ids = 1;
+}
+
+service Documents {
+  rpc Search(SearchRequest) returns (SearchResponse);
+}

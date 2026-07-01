@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package xai_api;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+message ApiKey {
+  string redacted_api_key = 1;
+  string user_id = 3;
+  string name = 4;
+  google.protobuf.Timestamp create_time = 5;
+  google.protobuf.Timestamp modify_time = 9;
+  string modified_by = 11;
+  string team_id = 6;
+  repeated string acls = 7;
+  string api_key_id = 8;
+  bool api_key_blocked = 10;
+  bool team_blocked = 13;
+  bool disabled = 12;
+}
+
+service Auth {
+  rpc get_api_key_info(google.protobuf.Empty) returns (ApiKey);
+}
